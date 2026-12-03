@@ -1134,6 +1134,13 @@ pub trait ResultExt<T, E>: context::private::Sealed {
     where
         D: Display + Send + Sync + 'static;
 
+    /// Wrap the error value with a new adhoc error if [`Some`],
+    /// else pass the error through.
+    #[cfg_attr(track_caller, track_caller)]
+    fn wrap_err_if<D>(self, msg: Option<D>) -> Result<T, Report>
+    where
+        D: Display + Send + Sync + 'static;
+
     /// Wrap the error value with a new adhoc error that is evaluated lazily
     /// only once an error does occur.
     #[cfg_attr(track_caller, track_caller)]
@@ -1141,6 +1148,14 @@ pub trait ResultExt<T, E>: context::private::Sealed {
     where
         D: Display + Send + Sync + 'static,
         F: FnOnce() -> D;
+
+    /// Wrap the error value with a new adhoc error that is evaluated lazily
+    /// only once an error does occur, and if `f` returns [`Some`].
+    #[cfg_attr(track_caller, track_caller)]
+    fn wrap_err_with_if<D, F>(self, f: F) -> Result<T, Report>
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>;
 }
 
 /// Provides the [`ok_or_eyre`][OptionExt::ok_or_eyre] method for [`Option`].

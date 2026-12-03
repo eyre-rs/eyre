@@ -7,7 +7,10 @@ mod ext {
 
     pub trait StdError {
         #[cfg_attr(track_caller, track_caller)]
-        fn ext_report<D>(self, msg: D) -> Report
+        fn ext_report(self) -> Report;
+
+        #[cfg_attr(track_caller, track_caller)]
+        fn ext_report_wrap<D>(self, msg: D) -> Report
         where
             D: Display + Send + Sync + 'static;
     }
@@ -16,7 +19,11 @@ mod ext {
     where
         E: std::error::Error + Send + Sync + 'static,
     {
-        fn ext_report<D>(self, msg: D) -> Report
+        fn ext_report(self) -> Report {
+            Report::from(self)
+        }
+
+        fn ext_report_wrap<D>(self, msg: D) -> Report
         where
             D: Display + Send + Sync + 'static,
         {
@@ -25,7 +32,11 @@ mod ext {
     }
 
     impl StdError for Report {
-        fn ext_report<D>(self, msg: D) -> Report
+        fn ext_report(self) -> Report {
+            self
+        }
+
+        fn ext_report_wrap<D>(self, msg: D) -> Report
         where
             D: Display + Send + Sync + 'static,
         {
@@ -44,7 +55,19 @@ where
     {
         match self {
             Ok(t) => Ok(t),
-            Err(e) => Err(e.ext_report(msg)),
+            Err(e) => Err(e.ext_report_wrap(msg)),
+        }
+    }
+
+    #[inline]
+    fn wrap_err_if<D>(self, msg: Option<D>) -> crate::Result<T, Report>
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        match (self, msg) {
+            (Ok(t), _) => Ok(t),
+            (Err(e), Some(msg)) => Err(e.ext_report_wrap(msg)),
+            (Err(e), None) => Err(e.ext_report()),
         }
     }
 
@@ -55,7 +78,22 @@ where
     {
         match self {
             Ok(t) => Ok(t),
-            Err(e) => Err(e.ext_report(msg())),
+            Err(e) => Err(e.ext_report_wrap(msg())),
+        }
+    }
+
+    #[inline]
+    fn wrap_err_with_if<D, F>(self, f: F) -> crate::Result<T, Report>
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        match self {
+            Ok(t) => Ok(t),
+            Err(e) => match f() {
+                Some(msg) => Err(e.ext_report_wrap(msg)),
+                None => Err(e.ext_report()),
+            },
         }
     }
 }
