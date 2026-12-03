@@ -25,6 +25,17 @@ impl Section for Report {
         self
     }
 
+    #[inline]
+    fn note_if<D>(self, note: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        match note {
+            Some(note) => self.note(note),
+            None => self,
+        }
+    }
+
     fn with_note<D, F>(mut self, note: F) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -35,6 +46,26 @@ impl Section for Report {
                 .sections
                 .push(HelpInfo::Note(Box::new(note()), handler.theme));
         }
+
+        self
+    }
+
+    fn with_note_if<D, F>(mut self, note: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        let Some(handler) = self.handler_mut().downcast_mut::<crate::Handler>() else {
+            return self;
+        };
+
+        let Some(note) = note() else {
+            return self;
+        };
+
+        handler
+            .sections
+            .push(HelpInfo::Note(Box::new(note), handler.theme));
 
         self
     }
@@ -52,6 +83,17 @@ impl Section for Report {
         self
     }
 
+    #[inline]
+    fn warning_if<D>(self, warning: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        match warning {
+            Some(warning) => self.warning(warning),
+            None => self,
+        }
+    }
+
     fn with_warning<D, F>(mut self, warning: F) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -62,6 +104,26 @@ impl Section for Report {
                 .sections
                 .push(HelpInfo::Warning(Box::new(warning()), handler.theme));
         }
+
+        self
+    }
+
+    fn with_warning_if<D, F>(mut self, warning: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        let Some(handler) = self.handler_mut().downcast_mut::<crate::Handler>() else {
+            return self;
+        };
+
+        let Some(warning) = warning() else {
+            return self;
+        };
+
+        handler
+            .sections
+            .push(HelpInfo::Warning(Box::new(warning), handler.theme));
 
         self
     }
@@ -79,6 +141,17 @@ impl Section for Report {
         self
     }
 
+    #[inline]
+    fn suggestion_if<D>(self, suggestion: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        match suggestion {
+            Some(suggestion) => self.suggestion(suggestion),
+            None => self,
+        }
+    }
+
     fn with_suggestion<D, F>(mut self, suggestion: F) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -89,6 +162,26 @@ impl Section for Report {
                 .sections
                 .push(HelpInfo::Suggestion(Box::new(suggestion()), handler.theme));
         }
+
+        self
+    }
+
+    fn with_suggestion_if<D, F>(mut self, suggestion: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        let Some(handler) = self.handler_mut().downcast_mut::<crate::Handler>() else {
+            return self;
+        };
+
+        let Some(suggestion) = suggestion() else {
+            return self;
+        };
+
+        handler
+            .sections
+            .push(HelpInfo::Suggestion(Box::new(suggestion), handler.theme));
 
         self
     }
@@ -106,6 +199,24 @@ impl Section for Report {
         self
     }
 
+    fn with_section_if<D, F>(mut self, section: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        let Some(handler) = self.handler_mut().downcast_mut::<crate::Handler>() else {
+            return self;
+        };
+
+        let Some(section) = section() else {
+            return self;
+        };
+
+        handler.sections.push(HelpInfo::Custom(Box::new(section)));
+
+        self
+    }
+
     fn section<D>(mut self, section: D) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -116,6 +227,17 @@ impl Section for Report {
         }
 
         self
+    }
+
+    #[inline]
+    fn section_if<D>(self, section: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        match section {
+            Some(section) => self.section(section),
+            None => self,
+        }
     }
 
     fn error<E2>(mut self, error: E2) -> Self::Return
@@ -130,6 +252,17 @@ impl Section for Report {
         self
     }
 
+    #[inline]
+    fn error_if<E>(self, error: Option<E>) -> Self::Return
+    where
+        E: std::error::Error + Send + Sync + 'static,
+    {
+        match error {
+            Some(error) => self.error(error),
+            None => self,
+        }
+    }
+
     fn with_error<E2, F>(mut self, error: F) -> Self::Return
     where
         F: FnOnce() -> E2,
@@ -139,6 +272,26 @@ impl Section for Report {
             let error = error().into();
             handler.sections.push(HelpInfo::Error(error, handler.theme));
         }
+
+        self
+    }
+
+    fn with_error_if<E, F>(mut self, error: F) -> Self::Return
+    where
+        F: FnOnce() -> Option<E>,
+        E: std::error::Error + Send + Sync + 'static,
+    {
+        let Some(handler) = self.handler_mut().downcast_mut::<crate::Handler>() else {
+            return self;
+        };
+
+        let Some(error) = error() else {
+            return self;
+        };
+
+        handler
+            .sections
+            .push(HelpInfo::Error(Box::new(error), handler.theme));
 
         self
     }
@@ -166,6 +319,15 @@ where
             .map_err(|report| report.note(note))
     }
 
+    #[inline]
+    fn note_if<D>(self, note: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.note_if(note))
+    }
+
     fn with_note<D, F>(self, note: F) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -175,12 +337,31 @@ where
             .map_err(|report| report.note(note()))
     }
 
+    #[inline]
+    fn with_note_if<D, F>(self, note: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.with_note_if(note))
+    }
+
     fn warning<D>(self, warning: D) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
     {
         self.map_err(|error| error.into())
             .map_err(|report| report.warning(warning))
+    }
+
+    #[inline]
+    fn warning_if<D>(self, warning: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.warning_if(warning))
     }
 
     fn with_warning<D, F>(self, warning: F) -> Self::Return
@@ -192,12 +373,31 @@ where
             .map_err(|report| report.warning(warning()))
     }
 
+    #[inline]
+    fn with_warning_if<D, F>(self, warning: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.with_warning_if(warning))
+    }
+
     fn suggestion<D>(self, suggestion: D) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
     {
         self.map_err(|error| error.into())
             .map_err(|report| report.suggestion(suggestion))
+    }
+
+    #[inline]
+    fn suggestion_if<D>(self, suggestion: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.suggestion_if(suggestion))
     }
 
     fn with_suggestion<D, F>(self, suggestion: F) -> Self::Return
@@ -209,6 +409,16 @@ where
             .map_err(|report| report.suggestion(suggestion()))
     }
 
+    #[inline]
+    fn with_suggestion_if<D, F>(self, suggestion: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.with_suggestion_if(suggestion))
+    }
+
     fn with_section<D, F>(self, section: F) -> Self::Return
     where
         D: Display + Send + Sync + 'static,
@@ -216,6 +426,16 @@ where
     {
         self.map_err(|error| error.into())
             .map_err(|report| report.section(section()))
+    }
+
+    #[inline]
+    fn with_section_if<D, F>(self, section: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.with_section_if(section))
     }
 
     fn section<D>(self, section: D) -> Self::Return
@@ -226,12 +446,30 @@ where
             .map_err(|report| report.section(section))
     }
 
+    #[inline]
+    fn section_if<D>(self, section: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.section_if(section))
+    }
+
     fn error<E2>(self, error: E2) -> Self::Return
     where
         E2: std::error::Error + Send + Sync + 'static,
     {
         self.map_err(|error| error.into())
             .map_err(|report| report.error(error))
+    }
+
+    #[inline]
+    fn error_if<E2>(self, error: Option<E2>) -> Self::Return
+    where
+        E2: std::error::Error + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.error_if(error))
     }
 
     fn with_error<E2, F>(self, error: F) -> Self::Return
@@ -241,6 +479,16 @@ where
     {
         self.map_err(|error| error.into())
             .map_err(|report| report.error(error()))
+    }
+
+    #[inline]
+    fn with_error_if<E2, F>(self, error: F) -> Self::Return
+    where
+        F: FnOnce() -> Option<E2>,
+        E2: std::error::Error + Send + Sync + 'static,
+    {
+        self.map_err(|error| error.into())
+            .map_err(|report| report.with_error_if(error))
     }
 
     fn suppress_backtrace(self, suppress: bool) -> Self::Return {

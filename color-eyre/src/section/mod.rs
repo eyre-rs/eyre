@@ -159,6 +159,13 @@ pub trait Section: crate::private::Sealed {
     where
         D: Display + Send + Sync + 'static;
 
+    /// The same as [`section`], but `section` is only added if it is [`Some`].
+    ///
+    /// [`section`]: Section::section
+    fn section_if<D>(self, section: Option<D>) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static;
+
     /// Add a Section to an error report, to be displayed after the chain of errors. The closure to
     /// create the Section is lazily evaluated only in the case of an error.
     ///
@@ -189,6 +196,14 @@ pub trait Section: crate::private::Sealed {
         D: Display + Send + Sync + 'static,
         F: FnOnce() -> D;
 
+    /// The same as [`with_section`], but `section` is only added if it returns [`Some`].
+    ///
+    /// [`with_section`]: Section::with_section
+    fn with_section_if<D, F>(self, section: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>;
+
     /// Add an error section to an error report, to be displayed after the primary error message
     /// section.
     ///
@@ -208,6 +223,13 @@ pub trait Section: crate::private::Sealed {
     /// # Ok::<_, Report>(())
     /// ```
     fn error<E>(self, error: E) -> Self::Return
+    where
+        E: std::error::Error + Send + Sync + 'static;
+
+    /// The same as [`error`], but `error` is only added if it is [`Some`].
+    ///
+    /// [`error`]: Section::error
+    fn error_if<E>(self, error: Option<E>) -> Self::Return
     where
         E: std::error::Error + Send + Sync + 'static;
 
@@ -232,6 +254,14 @@ pub trait Section: crate::private::Sealed {
     fn with_error<E, F>(self, error: F) -> Self::Return
     where
         F: FnOnce() -> E,
+        E: std::error::Error + Send + Sync + 'static;
+
+    /// The same as [`with_error`], but `error` is only added if it returns [`Some`].
+    ///
+    /// [`with_error`]: Section::with_error
+    fn with_error_if<E, F>(self, error: F) -> Self::Return
+    where
+        F: FnOnce() -> Option<E>,
         E: std::error::Error + Send + Sync + 'static;
 
     /// Add a Note to an error report, to be displayed after the chain of errors.
@@ -260,6 +290,13 @@ pub trait Section: crate::private::Sealed {
     /// # }
     /// ```
     fn note<D>(self, note: D) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static;
+
+    /// The same as [`note`], but `note` is only added if it is [`Some`].
+    ///
+    /// [`note`]: Section::note
+    fn note_if<D>(self, note: Option<D>) -> Self::Return
     where
         D: Display + Send + Sync + 'static;
 
@@ -296,8 +333,23 @@ pub trait Section: crate::private::Sealed {
         D: Display + Send + Sync + 'static,
         F: FnOnce() -> D;
 
+    /// The same as [`with_note`], but `note` is only added if it returns [`Some`].
+    ///
+    /// [`with_note`]: Section::with_note
+    fn with_note_if<D, F>(self, f: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>;
+
     /// Add a Warning to an error report, to be displayed after the chain of errors.
     fn warning<D>(self, warning: D) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static;
+
+    /// The same as [`warning`], but `warning` is only added if it is [`Some`].
+    ///
+    /// [`warning`]: Section::warning
+    fn warning_if<D>(self, warning: Option<D>) -> Self::Return
     where
         D: Display + Send + Sync + 'static;
 
@@ -308,8 +360,23 @@ pub trait Section: crate::private::Sealed {
         D: Display + Send + Sync + 'static,
         F: FnOnce() -> D;
 
+    /// The same as [`with_warning`], but `warning` is only added if it returns [`Some`].
+    ///
+    /// [`with_warning`]: Section::with_warning
+    fn with_warning_if<D, F>(self, f: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>;
+
     /// Add a Suggestion to an error report, to be displayed after the chain of errors.
     fn suggestion<D>(self, suggestion: D) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static;
+
+    /// The same as [`suggestion`], but `suggestion` is only added if it is [`Some`].
+    ///
+    /// [`suggestion`]: Section::suggestion
+    fn suggestion_if<D>(self, suggestion: Option<D>) -> Self::Return
     where
         D: Display + Send + Sync + 'static;
 
@@ -319,6 +386,14 @@ pub trait Section: crate::private::Sealed {
     where
         D: Display + Send + Sync + 'static,
         F: FnOnce() -> D;
+
+    /// The same as [`with_suggestion`], but `suggestion` is only added if it returns [`Some`].
+    ///
+    /// [`with_suggestion`]: Section::with_suggestion
+    fn with_suggestion_if<D, F>(self, f: F) -> Self::Return
+    where
+        D: Display + Send + Sync + 'static,
+        F: FnOnce() -> Option<D>;
 
     /// Whether to suppress printing of collected backtrace (if any).
     ///
