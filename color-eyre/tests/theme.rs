@@ -202,11 +202,33 @@ fn test_backwards_compatibility(target: String, file_name: &str) {
                 || line.contains("test_error_backwards_compatibility::{closure")
         }
 
+        // Inlined frames can lack their crate path, leaving a bare `main`.
+        fn is_bare_main_line(line: &str) -> bool {
+            let mut plain = String::new();
+            let mut chars = line.chars();
+            while let Some(c) = chars.next() {
+                if c == '\x1b' {
+                    for c in chars.by_ref() {
+                        if c == 'm' {
+                            break;
+                        }
+                    }
+                } else {
+                    plain.push(c);
+                }
+            }
+
+            plain
+                .split_once(": ")
+                .is_some_and(|(_, name)| name.starts_with("main<unknown>"))
+        }
+
         input
             .lines()
             .take_while(|v| {
                 !contains_crate_path(v, "core", "panic")
                     && !contains_crate_path(v, "theme_test_helper", "main")
+                    && !is_bare_main_line(v)
                     && !is_test_closure_line(v)
             })
             .collect::<Vec<_>>()

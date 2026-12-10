@@ -800,7 +800,19 @@ fn default_frame_filter(frames: &mut Vec<&Frame>) {
 fn eyre_frame_filters(frames: &mut Vec<&Frame>) {
     let filters = &["<color_eyre::Handler as eyre::EyreHandler>::default"];
 
+    // Inlined frames (e.g. closures) may be reported without their crate path
+    // under v0 symbol mangling, so also check where the frame was defined.
+    let own_src_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+
     frames.retain(|frame| {
+        if frame
+            .filename
+            .as_deref()
+            .is_some_and(|filename| filename.starts_with(&own_src_dir))
+        {
+            return false;
+        }
+
         let name = if let Some(name) = frame.name.as_ref() {
             name.as_str()
         } else {
