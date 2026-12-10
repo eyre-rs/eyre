@@ -7,6 +7,109 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- next-header -->
 
 ## [Unreleased] - ReleaseDate
+
+## [1.0.0](https://github.com/eyre-rs/eyre/compare/eyre-v0.6.14...eyre-v1.0.0) - 2026-12-10
+
+### Added
+
+- introduce an `"anyhow"` compatibility layer feature flag ([#138](https://github.com/eyre-rs/eyre/pull/138))
+
+### Fixed
+
+- correct typos in comments and doc strings ([#291](https://github.com/eyre-rs/eyre/pull/291))
+- typos in documentation files ([#210](https://github.com/eyre-rs/eyre/pull/210))
+- consistent naming and duplicated tests
+- import consistency
+- typo in doc comment
+- empty doc comments disallowed by clippy
+- remove duplicate thiserror reference
+- *(docs)* enclose inline code in backticks ([#170](https://github.com/eyre-rs/eyre/pull/170))
+- use RUST_WORKSPACE_WRAPPER in compile probe
+- compile probe and nightly backtraces
+- warnings from new clippy lints
+- remove ambiguity between options and results trait methods
+- remove `anyhow` feature flag from `OptionExt` location test  ([#148](https://github.com/eyre-rs/eyre/pull/148))
+- fix images in repo
+
+### Other
+
+- Added changelog ([#302](https://github.com/eyre-rs/eyre/pull/302))
+- Don't emit trailing semicolon from `bail!`
+- Add safety comments to downcast-related code
+- Eliminate pointer->reference->pointer during downcast
+- Use std `backtrace` on `stable` ([#284](https://github.com/eyre-rs/eyre/pull/284))
+- Bump edition to 2024 ([#279](https://github.com/eyre-rs/eyre/pull/279))
+- Add default type parameter value of `T = ()` to `eyre::Result<T>` ([#273](https://github.com/eyre-rs/eyre/pull/273))
+- Remove pyo3 feature ([#278](https://github.com/eyre-rs/eyre/pull/278))
+- Rename the `WrapErr` trait to `ResultExt` ([#270](https://github.com/eyre-rs/eyre/pull/270))
+- switch from `once_cell` to `std::sync::OnceLock` ([#218](https://github.com/eyre-rs/eyre/pull/218))
+- Update the MSRV to 1.85 ([#276](https://github.com/eyre-rs/eyre/pull/276))
+- Remove unnecessary `cfg` due to MSRV increase ([#275](https://github.com/eyre-rs/eyre/pull/275))
+- Remove `format_err!` macro ([#274](https://github.com/eyre-rs/eyre/pull/274))
+- [**breaking**] remove alias exports `DefaultContext` and `EyreContext` ([#181](https://github.com/eyre-rs/eyre/pull/181))
+- [**breaking**] remove `anyhow` from default features ([#180](https://github.com/eyre-rs/eyre/pull/180))
+- update broken link ([#220](https://github.com/eyre-rs/eyre/pull/220))
+- Fix broken links
+- Make cargo.toml consistent
+- Add simple-eyre to workspace
+- Use doc_auto_cfg for docs.rs
+- Use workspace authors info
+- Remove doc(html_root_url)
+- Bump pyo3 dependency to fix the CI error
+- Exclude development scripts from published package
+- Add release-plz to CI ([#242](https://github.com/eyre-rs/eyre/pull/242))
+- Redo eyre version bump
+- Undo eyre version bump (DO NOT PUBLISH EYRE)
+- re-bump eyre version
+- Undo eyre version bump
+- Merge branch 'clippy' into pyo3
+- Update pyo3
+- Clippy fixes
+- emit rustc-check-cfg info and fix doc_lazy_continuation clippy warning ([#200](https://github.com/eyre-rs/eyre/pull/200))
+- Merge branch 'master' into fix-nightly-backtraces
+- Merge branch 'master' into fix-ambiguous-methods
+- Remove empty doc comments
+- Merge branch 'master' into fix-nightly-backtraces
+- Merge branch 'master' into bump-owo-colors-for-everyone
+- Don't evaluate 1-argument `ensure!` condition twice ([#166](https://github.com/eyre-rs/eyre/pull/166))
+- Merge branch 'master' into bump-owo-colors-for-everyone
+- Pin trybuild to maintain MSRV
+- Fix ci breaking due to new dependencies and rustc changes (backport to master) ([#163](https://github.com/eyre-rs/eyre/pull/163))
+- Merge branch 'master' into fix-ambiguous-methods
+- Merge remote-tracking branch 'origin/master' into color-eyre
+- Merge branch 'master' into color-eyre
+- Bump version 1.0.0 ([#146](https://github.com/eyre-rs/eyre/pull/146))
+- Merge remote-tracking branch 'origin/master' into color-eyre
+- Add color-eyre to workspace
+- Add 'color-eyre/' from commit '4a7b4d6988c6b0da5e04e29c9d6e10595b5dc302'
+- Update version in setup instructions to 0.6
+- Fix broken link in README ([#75](https://github.com/eyre-rs/eyre/pull/75))
+- Replace `Help` trait with `Section` in README ([#52](https://github.com/eyre-rs/eyre/pull/52))
+- port color-eyre to new eyre with global hook ([#29](https://github.com/eyre-rs/eyre/pull/29))
+- add support for conditional capture of span traces ([#33](https://github.com/eyre-rs/eyre/pull/33))
+- depend on next version of eyre ([#27](https://github.com/eyre-rs/eyre/pull/27))
+- Simplify sections features ([#22](https://github.com/eyre-rs/eyre/pull/22))
+- Try to isolate debug mode perf regression ([#20](https://github.com/eyre-rs/eyre/pull/20))
+- Add custom section support for reports ([#18](https://github.com/eyre-rs/eyre/pull/18))
+- Add support for custom color-backtrace config ([#17](https://github.com/eyre-rs/eyre/pull/17))
+- bump version for new release
+- Bump major version to deal with breaking change
+- bump version to update eyre dep
+- create new release to clean up docs and images ([#2](https://github.com/eyre-rs/eyre/pull/2))
+- final push hopefully
+- organize consistently
+- update docs
+- Fix dependency in readme
+- Fix inconsistent examples
+- Turn on rust syntax highlighting
+- Add full example to readme
+- Fix more links
+- One minor tweek
+- More docs
+- document main types
+- Fix all doc links
+- better images again
+- Update documentation
 ### Added
 - feature flag for `anyhow` compatibility traits [by LeoniePhiline](https://github.com/eyre-rs/eyre/pull/138)
 
