@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - ReleaseDate
 
+## [0.3.0] - 2025-05-30
+
+~~## [0.2.2] - 2025-05-02 ~~ Yanked
+
 ## [0.2.1] - 2023-11-17
 ### Fixed
 - Add license files [by erickt](https://github.com/eyre-rs/color-spantrace/pull/19)
