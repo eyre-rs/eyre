@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - ReleaseDate
 
+## [0.6.5] - 2025-05-30
+
+~~## [0.6.4] - 2025-05-02~~ Yanked
+
+## [0.6.3] - 2024-03-14
+
 ## [0.6.2] - 2022-07-11
 ### Added
 - Option to disable display of location section in error reports

@@ -10,6 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - feature flag for `anyhow` compatibility traits [by LeoniePhiline](https://github.com/eyre-rs/eyre/pull/138)
 
+## [0.6.14] - 2026-08-12
+### Fixed
+- One-argument `ensure!` evaluated only once [#166](https://github.com/eyre-rs/eyre/pull/166)
+- Fix compile probe and nightly backtraces [#160](https://github.com/eyre-rs/eyre/pull/160)
+- Fix soundness issue in `Report::downcast_mut` [#286](https://github.com/eyre-rs/eyre/pull/286)
+- Remove unnecessary semicolons in `bail!` [#294](https://github.com/eyre-rs/eyre/pull/294)
+
+### Added
+- Default type parameter value `T = ()` to `Result<T>` [#273](https://github.com/eyre-rs/eyre/pull/273)
+- More support for backtraces in `stable` [#284](https://github.com/eyre-rs/eyre/pull/284)
+
+### Removed
+- Removed support for `pyo3` feature [#278](https://github.com/eyre-rs/eyre/pull/278)
+
+~~## [0.6.13] - 2026-08-11~~ Yanked
+
+## [0.6.12] - 2024-01-31
+### Fixed
+- Unsound cast to invalid type during Report downcast [by ten3roberts](https://github.com/eyre-rs/eyre/pull/143)
+
 ## [0.6.11] - 2023-12-13
 ### Fixed
 - stale references to `Error` in docstrings [by birkenfeld](https://github.com/eyre-rs/eyre/pull/87)
@@ -18,16 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - one-argument ensure!($expr) [by sharnoff](https://github.com/eyre-rs/eyre/pull/86)
 - documentation on the performance characteristics of `wrap_err` vs `wrap_err_with` [by akshayknarayan](https://github.com/eyre-rs/eyre/pull/93)
     - tl;dr: `wrap_err_with` is faster unless the constructed error object already exists
-- ~~automated conversion to external errors for ensure! and bail! [by j-baker](https://github.com/eyre-rs/eyre/pull/95)~~ breaking change: shelved for next major release
 - eyre::Ok for generating eyre::Ok() without fully specifying the type [by kylewlacy](https://github.com/eyre-rs/eyre/pull/91)
 - `OptionExt::ok_or_eyre` for yielding static `Report`s from `None` [by LeoniePhiline](https://github.com/eyre-rs/eyre/pull/125)
-
-### New Contributors
-- @sharnoff made their first contribution in https://github.com/eyre-rs/eyre/pull/86
-- @akshayknarayan made their first contribution in https://github.com/eyre-rs/eyre/pull/93
-- @j-baker made their first contribution in https://github.com/eyre-rs/eyre/pull/95
-- @kylewlacy made their first contribution in https://github.com/eyre-rs/eyre/pull/91
-- @LeoniePhiline made their first contribution in https://github.com/eyre-rs/eyre/pull/129
 
 ~~## [0.6.10] - 2023-12-07~~ Yanked
 
