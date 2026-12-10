@@ -10,7 +10,11 @@ use indenter::{Format, indented};
 use owo_colors::{OwoColorize, Style, style};
 use std::env;
 use std::fmt::Write as _;
-use std::{fmt, path::PathBuf, sync::Arc};
+use std::{
+    fmt,
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 /// A struct that represents a theme that is used by `color_eyre`
 #[derive(Debug, Copy, Clone, Default)]
@@ -285,6 +289,14 @@ impl fmt::Display for SourceSection<'_> {
     }
 }
 
+fn is_rustlib_library_path(path: &Path) -> bool {
+    const SEGMENTS: &[&str] = &["lib", "rustlib", "src", "rust", "library"];
+    let components: Vec<_> = path.components().map(|c| c.as_os_str()).collect();
+    components
+        .windows(SEGMENTS.len())
+        .any(|w| w.iter().zip(SEGMENTS).all(|(c, s)| c == s))
+}
+
 impl Frame {
     fn is_dependency_code(&self) -> bool {
         const SYM_PREFIXES: &[&str] = &[
@@ -313,25 +325,16 @@ impl Frame {
             }
         }
 
-        const FILE_PREFIXES: &[&str] = &[
-            "/rustc/",
-            "src/libstd/",
-            "src/libpanic_unwind/",
-            "src/libtest/",
-        ];
+        const FILE_PREFIXES: &[&str] =
+            &["/rustc", "src/libstd", "src/libpanic_unwind", "src/libtest"];
 
-        // Inspect filename.
-        if let Some(ref filename) = self.filename {
-            let filename = filename.to_string_lossy();
-            if FILE_PREFIXES.iter().any(|x| filename.starts_with(x))
-                || filename.contains("/lib/rustlib/src/rust/library/")
-                || filename.contains("/.cargo/registry/src/")
-            {
-                return true;
-            }
-        }
-
-        false
+        // Inspect filename. Path-based comparisons are used so that this also
+        // works with Windows path separators.
+        self.filename.as_deref().is_some_and(|filename| {
+            FILE_PREFIXES.iter().any(|x| filename.starts_with(x))
+                || filename.components().any(|c| c.as_os_str() == ".cargo")
+                || is_rustlib_library_path(filename)
+        })
     }
 
     /// Heuristically determine whether a frame is likely to be a post panic
