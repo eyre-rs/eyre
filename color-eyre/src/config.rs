@@ -716,11 +716,13 @@ impl HookBuilder {
     /// Create a `PanicHook` and `EyreHook` from this `HookBuilder`.
     /// This can be used if you want to combine these handlers with other handlers.
     pub fn try_into_hooks(self) -> Result<(PanicHook, EyreHook), crate::eyre::Report> {
-        let theme = if crate::stderr_supports_color() {
-            self.theme
-        } else {
-            Theme::new()
-        };
+        // Reports are written to stderr by convention, so that is the stream we probe
+        let theme =
+            if anstream::AutoStream::choice(&std::io::stderr()) != anstream::ColorChoice::Never {
+                self.theme
+            } else {
+                Theme::new()
+            };
         #[cfg(feature = "issue-url")]
         let metadata = Arc::new(self.issue_metadata);
         let panic_hook = PanicHook {
