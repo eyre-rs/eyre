@@ -62,7 +62,11 @@ impl fmt::Display for IssueSection<'_> {
         let mut body = Body::new();
         body.push_section("Error", ConsoleSection(self.msg))?;
 
-        if !self.metadata.is_empty() {
+        // The location is chained into the metadata table above, so the
+        // section must be emitted when either is present. Checking only
+        // `metadata` dropped the panic location from the generated issue
+        // URL whenever the user had not added any issue metadata.
+        if !self.metadata.is_empty() || self.location.is_some() {
             body.push_section("Metadata", metadata)?;
         }
 
@@ -186,5 +190,38 @@ where
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.0.fmt(f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn location_is_included_without_metadata() {
+        let location = std::panic::Location::caller();
+        let section =
+            IssueSection::new("https://example.com/issues/new", "boom").with_location(location);
+
+        let rendered = section.to_string();
+        let url = rendered
+            .rsplit("Consider reporting this error using this URL: ")
+            .next()
+            .unwrap();
+        let url = Url::parse(url.trim()).unwrap();
+        let body = url
+            .query_pairs()
+            .find(|(key, _)| key == "body")
+            .map(|(_, value)| value.into_owned())
+            .unwrap();
+
+        assert!(
+            body.contains("## Metadata"),
+            "metadata section missing from issue body:\n{body}"
+        );
+        assert!(
+            body.contains(&format!("|**location**|{location}|")),
+            "location missing from issue body:\n{body}"
+        );
     }
 }
